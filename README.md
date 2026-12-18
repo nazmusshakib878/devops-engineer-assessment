@@ -1,6 +1,6 @@
 # DevOps engineer assessment
 
-This repository contains a small HTTP service, a container image, an AWS EC2 target, CI/CD, local Kubernetes manifests, monitoring, and a Linux health script. **The code has not yet been deployed to AWS or run with Docker/Kubernetes in this workspace.** Screenshots, deployment logs, actual rollout output, and measured image size must be collected from real runs before submission; do not represent the examples below as recorded evidence.
+This repository contains a small HTTP service, a container image, an AWS EC2 target, CI/CD, local Kubernetes manifests, monitoring, and a Linux health script. The application and monitoring stack have been run locally with Docker Desktop; Prometheus targets and Grafana provisioning were checked. **The code has not yet been deployed to AWS or run on Kubernetes.** Screenshots, cloud deployment logs, and actual Kubernetes rollout output must still be collected; do not represent the examples below as recorded evidence.
 
 ## Architecture
 
@@ -39,7 +39,7 @@ docker image inspect devops-assessment:1.0.0 --format '{{.Size}} bytes'
 docker compose down
 ```
 
-Record the actual image size from the inspect command here before submitting: **not measured**. `GET /` reports the configured `APP_VERSION`; `PORT`, `LOG_LEVEL` (`debug`, `info`, `warn`, `error`, or `silent`), and `APP_ENV` are environment variables. Unknown routes use a bounded `other` path label, to prevent cardinality growth. The in-process counters reset on restart. `/health` returns 503 during graceful shutdown, and the server drains requests on SIGTERM with a ten-second deadline.
+Measured local amd64 runtime image size: **198,959,182 bytes (189.7 MiB)** with Docker image inspect; other platforms and builds can differ. `GET /` reports the configured `APP_VERSION`; `PORT`, `LOG_LEVEL` (`debug`, `info`, `warn`, `error`, or `silent`), and `APP_ENV` are environment variables. Unknown routes use a bounded `other` path label, to prevent cardinality growth. The in-process counters reset on restart. `/health` returns 503 during graceful shutdown, and the server drains requests on SIGTERM with a ten-second deadline.
 
 ## Local observability
 
@@ -117,7 +117,7 @@ It samples CPU for one second, reports memory, all filesystems, load, and five l
 
 ## Security considerations and design decisions
 
-Alpine is used for a small, debuggable multi-stage runtime with a fixed Node/Alpine version and non-root user; the actual size and any image vulnerabilities must be measured. Runtime has no writable root filesystem or Linux capabilities. The EC2 option is the simplest requested target; ECS/EKS would add managed scheduling, rollout control and cost. AWS credentials use IAM roles/OIDC, and Grafana credentials come from a local ignored `.env`. Pinning actions and base images by digest, regularly updating dependencies, per-platform scanning, TLS, private networking, secrets manager integration, restricted artifact access, backup/restore, and full integration tests are further production work. SSM command permission is privileged remote execution: scope the role and branch trust carefully.
+Alpine is used for a multi-stage runtime with fixed Node/Alpine versions and a non-root user. Only Node and its required runtime libraries are copied from the build stage; npm is unnecessary at runtime. Runtime has no writable root filesystem or Linux capabilities. The EC2 option is the simplest requested target; ECS/EKS would add managed scheduling, rollout control and cost. AWS credentials use IAM roles/OIDC, and Grafana credentials come from a local ignored `.env`. Pinning actions and base images by digest, regularly updating dependencies, per-platform scanning, TLS, private networking, secrets manager integration, restricted artifact access, backup/restore, and full integration tests are further production work. SSM command permission is privileged remote execution: scope the role and branch trust carefully.
 
 ## Rough AWS cost
 
