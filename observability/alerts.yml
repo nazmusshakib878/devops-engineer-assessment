@@ -1,0 +1,23 @@
+groups:
+  - name: assessment
+    rules:
+      - alert: AppDown
+        expr: up{job="app"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Application scrape is down for one minute"}
+      - alert: HighErrorRate
+        expr: (sum(rate(http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) > 0.05 and sum(rate(http_requests_total[5m])) > 0.01
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "5xx ratio exceeds 5%"}
+      - alert: HostDiskHigh
+        expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) > 0.80
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Filesystem usage exceeds 80%"}
+      - alert: ContainerMemoryHigh
+        expr: container_memory_working_set_bytes{name!=""} / (container_spec_memory_limit_bytes{name!=""} > 0) > 0.90
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Container memory exceeds 90% of limit"}

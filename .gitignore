@@ -1,0 +1,11 @@
+.env
+node_modules/
+coverage/
+health_log.txt*
+.terraform/
+*.tfstate*
+*.tfplan
+*.plan
+*.tfvars
+!*.example.tfvars
+.terraform.lock.hcl

@@ -1,0 +1,5 @@
+aws_region = "us-east-1"
+environment = "staging"
+subnet_id = "subnet-REPLACE"
+allowed_cidr = "203.0.113.10/32"
+image = "ghcr.io/owner/repository:sha-0000000000000000000000000000000000000000"

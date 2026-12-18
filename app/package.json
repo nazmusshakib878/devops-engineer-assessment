@@ -1,0 +1,1 @@
+{"name":"devops-assessment-service","version":"1.0.0","private":true,"scripts":{"start":"node server.js","test":"node --test --experimental-test-coverage","lint":"node --check server.js && node --check server.test.js"},"engines":{"node":">=22"}}
