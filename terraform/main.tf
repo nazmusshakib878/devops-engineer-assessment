@@ -33,7 +33,7 @@ resource "aws_iam_role_policy_attachment" "ssm" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 resource "aws_iam_role_policy" "logs" {
-  role = aws_iam_role.instance.id
+  role   = aws_iam_role.instance.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"], Resource = "${aws_cloudwatch_log_group.app.arn}:*" }] })
 }
 resource "aws_iam_instance_profile" "app" {
@@ -58,6 +58,7 @@ resource "aws_security_group" "app" {
   }
 }
 resource "aws_instance" "app" {
+  depends_on                  = [aws_iam_role_policy_attachment.ssm, aws_iam_role_policy.logs]
   ami                         = data.aws_ami.al2023.id
   instance_type               = var.instance_type
   subnet_id                   = var.subnet_id

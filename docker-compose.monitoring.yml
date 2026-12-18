@@ -14,8 +14,9 @@ services:
     pid: host
     restart: unless-stopped
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    image: ghcr.io/google/cadvisor:v0.60.6
     privileged: true
+    cgroup: host
     devices: ["/dev/kmsg:/dev/kmsg"]
     volumes:
       - /:/rootfs:ro

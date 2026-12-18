@@ -30,7 +30,9 @@ function metrics() {
 function createServer() {
   return http.createServer((req, res) => {
     const start = performance.now();
-    const url = new URL(req.url, 'http://localhost');
+    let url;
+    try { url = new URL(req.url, 'http://localhost'); }
+    catch { res.writeHead(400, { 'content-type': 'application/json' }); res.end('{"error":"invalid request target"}'); return; }
     const path = ['/', '/health', '/metrics'].includes(url.pathname) ? url.pathname : 'other';
     res.on('finish', () => {
       const duration = (performance.now() - start) / 1000;

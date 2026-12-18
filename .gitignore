@@ -8,4 +8,3 @@ health_log.txt*
 *.plan
 *.tfvars
 !*.example.tfvars
-.terraform.lock.hcl
