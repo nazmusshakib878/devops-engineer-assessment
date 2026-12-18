@@ -1,0 +1,24 @@
+name: terraform-test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'terraform/**'
+      - '.github/workflows/terraform-test.yml'
+permissions:
+  contents: read
+jobs:
+  terraform-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.10.5'
+      - name: Terraform mock-provider apply test
+        working-directory: terraform
+        run: |
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform test -verbose
